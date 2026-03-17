@@ -1,0 +1,42 @@
+services:
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB:       lab01
+      POSTGRES_USER:     lab01_user
+      POSTGRES_PASSWORD: lab01_pass
+    volumes:
+      # Persiste los datos de PostgreSQL entre reinicios del contenedor
+      - postgres_data:/var/lib/postgresql/data
+    # Verifica que PostgreSQL esté aceptando conexiones antes de marcar
+    # el servicio como saludable. El servicio app no arranca hasta que
+    # este check pase.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab01_user -d lab01"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      POSTGRES_HOST:     db
+      POSTGRES_PORT:     5432
+      POSTGRES_DB:       lab01
+      POSTGRES_USER:     lab01_user
+      POSTGRES_PASSWORD: lab01_pass
+    volumes:
+      # Monta el código local dentro del contenedor.
+      # Permite editar scripts sin necesidad de rebuild.
+      - .:/app
+    depends_on:
+      db:
+        # Espera a que db pase el healthcheck, no solo a que exista
+        condition: service_healthy
+    # stdin_open + tty permiten conectarse al contenedor de forma interactiva
+    stdin_open: true
+    tty: true
+
+volumes:
+  postgres_data:
