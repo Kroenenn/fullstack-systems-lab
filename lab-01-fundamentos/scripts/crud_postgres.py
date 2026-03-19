@@ -139,7 +139,8 @@ def print_stops(stops: list[dict], title: str) -> None:
     print(f"\n--- {title} ({len(stops)} resultado(s)) ---")
     for stop in stops:
         status = "activa" if stop["is_active"] else "inactiva"
-        print(f"  [{stop['code']}] {stop['name']} — {stop['latitude']}, {stop['longitude']} ({status})")
+        print(f"  [{stop['code']}] {stop['name']} — "
+              f"{stop['latitude']}, {stop['longitude']} ({status})")
 
 
 def main() -> None:
