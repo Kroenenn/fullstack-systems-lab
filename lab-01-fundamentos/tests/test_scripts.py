@@ -14,7 +14,6 @@ from pathlib import Path
 import polars as pl
 import psycopg2
 import pytest
-from psycopg2.extras import RealDictCursor
 
 from scripts.crud_postgres import (
     create_table,
