@@ -1,0 +1,103 @@
+services:
+
+  # ── Base de datos ─────────────────────────────────────────────────────────
+  db:
+    image: postgis/postgis:16-3.4
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Redis ─────────────────────────────────────────────────────────────────
+  # Channel Layer para Channels y almacenamiento de resultados de Celery
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ── RabbitMQ ──────────────────────────────────────────────────────────────
+  # Broker AMQP para Celery y mensajería entre servicios
+  # Puerto 15672: UI de administración en http://localhost:15672 (guest/guest)
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ── NanoMQ ────────────────────────────────────────────────────────────────
+  # Broker MQTT liviano para telemetría vehicular IoT
+  # Sin healthcheck: el mqtt_ingester maneja reconexión automáticamente
+  nanomq:
+    image: emqx/nanomq:latest
+    ports:
+      - "1883:1883"
+
+  # ── Django / Daphne (ASGI) ────────────────────────────────────────────────
+  web:
+    build: .
+    command: daphne -b 0.0.0.0 -p 8000 config.asgi:application
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  # ── Celery Worker ─────────────────────────────────────────────────────────
+  # Procesa tareas asíncronas: ingesta MQTT, notificaciones, procesamiento
+  worker:
+    build: .
+    command: celery -A apps.tasks.celery worker --loglevel=info --concurrency=4
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      nanomq:
+        condition: service_started
+
+  # ── Celery Beat ───────────────────────────────────────────────────────────
+  # Scheduler: dispara tareas periódicas (limpieza de datos, agregaciones)
+  beat:
+    build: .
+    command: celery -A apps.tasks.celery beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
