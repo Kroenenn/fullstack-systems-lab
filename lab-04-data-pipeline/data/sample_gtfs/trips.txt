@@ -1,0 +1,26 @@
+trip_id,route_id,service_id,trip_headsign,direction_id
+T01_AM1,R01,WEEKDAY,Escazú Centro,0
+T01_AM2,R01,WEEKDAY,San José Terminal 7-10,1
+T01_MD1,R01,WEEKDAY,Escazú Centro,0
+T01_MD2,R01,WEEKDAY,San José Terminal 7-10,1
+T01_PM1,R01,WEEKDAY,Escazú Centro,0
+T01_WE1,R01,WEEKEND,Escazú Centro,0
+T01_WE2,R01,WEEKEND,San José Terminal 7-10,1
+T02_AM1,R02,WEEKDAY,UCR San Pedro,0
+T02_AM2,R02,WEEKDAY,San José Terminal 7-10,1
+T02_MD1,R02,WEEKDAY,UCR San Pedro,0
+T02_PM1,R02,WEEKDAY,UCR San Pedro,0
+T02_WE1,R02,WEEKEND,UCR San Pedro,0
+T03_AM1,R03,WEEKDAY,Desamparados,0
+T03_AM2,R03,WEEKDAY,San José Terminal 7-10,1
+T03_MD1,R03,WEEKDAY,Desamparados,0
+T03_PM1,R03,WEEKDAY,Desamparados,0
+T03_WE1,R03,WEEKEND,Desamparados,0
+T04_AM1,R04,DAILY,Cartago Centro,0
+T04_AM2,R04,DAILY,San José Terminal 7-10,1
+T04_MD1,R04,DAILY,Cartago Centro,0
+T04_PM1,R04,DAILY,Cartago Centro,0
+T05_AM1,R05,DAILY,Alajuela Centro,0
+T05_AM2,R05,DAILY,San José Terminal 7-10,1
+T05_MD1,R05,DAILY,Alajuela Centro,0
+T05_PM1,R05,DAILY,Alajuela Centro,0

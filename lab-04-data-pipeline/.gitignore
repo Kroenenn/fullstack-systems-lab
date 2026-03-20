@@ -1,0 +1,19 @@
+# Archivos generados por el pipeline — no commitear
+data/processed/
+
+# Incluir explícitamente los datos de ejemplo GTFS
+# (el .gitignore raíz excluye *.txt en data/)
+!data/sample_gtfs/*.txt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Entornos virtuales
+.venv/
+venv/

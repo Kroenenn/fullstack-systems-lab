@@ -1,0 +1,24 @@
+stop_id,stop_name,stop_lat,stop_lon,zone_id,wheelchair_boarding
+S001,Terminal 7-10 (San José),9.93370,-84.08000,Z1,1
+S002,Mercado Central,9.93070,-84.07950,Z1,1
+S003,Plaza de la Cultura,9.93180,-84.07800,Z1,1
+S004,Hospital San Juan de Dios,9.93120,-84.08550,Z1,1
+S005,Sabana Norte,9.94190,-84.10190,Z1,0
+S006,Parque La Sabana,9.93870,-84.10880,Z1,1
+S007,Estadio Nacional,9.93550,-84.11220,Z2,0
+S008,Pavas Centro,9.93950,-84.13680,Z2,0
+S009,Escazú Centro,9.91930,-84.13670,Z2,1
+S010,Guachipelín,9.91740,-84.15720,Z2,0
+S011,Santa Ana Centro,9.92960,-84.18350,Z3,0
+S012,La Uruca,9.94860,-84.11050,Z1,0
+S013,UCR San Pedro,9.93800,-84.05030,Z1,1
+S014,Curridabat Centro,9.91340,-84.05020,Z2,0
+S015,Pinares,9.90170,-84.04220,Z2,0
+S016,Desamparados Centro,9.89870,-84.06370,Z2,1
+S017,San Miguel de Desamparados,9.87620,-84.05710,Z3,0
+S018,San Diego de La Unión,9.90030,-83.98570,Z3,0
+S019,Taras,9.87930,-83.94930,Z3,0
+S020,Cartago Centro,9.86410,-83.91960,Z4,1
+S021,Alajuela Centro,10.01620,-84.21430,Z3,1
+S022,La Uruca - Intersección,9.94710,-84.11380,Z1,0
+S023,Barrio México,9.93980,-84.09150,Z1,0
