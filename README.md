@@ -32,8 +32,7 @@ Cada laboratorio agrupa tecnologías que se complementan naturalmente y produce 
 
 ```
 fullstack-systems-lab/
-├── docker-compose.yml                  # Servicios compartidos opcionales
-├── .env.example                        # Variables de entorno de referencia
+├── docker_ctl.py                       # Utilidad de control del entorno (ver abajo)
 │
 ├── lab-01-fundamentos/                 # Python · PostgreSQL · Docker · uv · pytest · Textual
 ├── lab-02-django-api/                  # Django · DRF · JWT · PostGIS · pytest-django · factory_boy
@@ -53,9 +52,33 @@ Cada laboratorio contiene su propio `docker-compose.yml`, `README.md` con instru
 
 ---
 
+## Control del Entorno — `docker_ctl.py`
+
+Script en la raíz del repositorio que gestiona el ciclo de vida del entorno de desarrollo en Windows + Docker Desktop + WSL2.
+
+```bash
+python docker_ctl.py
+```
+
+Presenta un menú interactivo con dos operaciones:
+
+| Opción | Acción |
+|--------|--------|
+| **1 — Iniciar** | Detecta y lanza Docker Desktop si no está activo, espera hasta que el daemon esté listo y muestra los contenedores en ejecución. |
+| **2 — Apagar** | Detiene todos los contenedores activos, cierra Docker Desktop y ejecuta `wsl --shutdown` para liberar la RAM del proceso `vmmem`. |
+
+Después de iniciar el entorno, cada laboratorio se levanta de forma independiente desde su propio directorio:
+
+```bash
+cd lab-XX-nombre
+docker compose up -d
+```
+
+---
+
 ## Dependencias de Ejecución
 
-El único requisito en el host es **Docker Desktop**. Todas las dependencias de cada lab (intérpretes, bases de datos, brokers, herramientas) se resuelven dentro de contenedores. No se requiere instalación local de Python, Rust, Node.js, ni ninguna otra herramienta.
+Los únicos requisitos en el host son **Docker Desktop** y **Python** (para ejecutar `docker_ctl.py`). Todas las demás dependencias de cada laboratorio (intérpretes, bases de datos, brokers, herramientas) se resuelven íntegramente dentro de contenedores.
 
 ---
 
