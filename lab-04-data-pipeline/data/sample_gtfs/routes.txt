@@ -1,0 +1,6 @@
+route_id,route_short_name,route_long_name,route_type,route_color,route_text_color
+R01,102,San José - Escazú vía La Sabana,3,E8000A,FFFFFF
+R02,328,San José - San Pedro vía UCR,3,0058A8,FFFFFF
+R03,401,San José - Desamparados,3,00A651,FFFFFF
+R04,310,San José - Cartago,3,6F1D77,FFFFFF
+R05,200,San José - Alajuela,3,F5A623,000000
