@@ -161,7 +161,7 @@ import asyncio, websockets, json
 
 async def test():
     async with websockets.connect(
-        'ws://localhost:8000/ws/tracking/bus-001/',
+        'ws://localhost:8001/ws/tracking/bus-001/',
         additional_headers={'Origin': 'http://localhost'}
     ) as ws:
         print('Conectado:', json.loads(await ws.recv()))

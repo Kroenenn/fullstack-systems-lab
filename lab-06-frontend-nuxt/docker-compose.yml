@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.nuxt
+    environment:
+      - NUXT_API_BASE=${NUXT_API_BASE:-http://host.docker.internal:8000}
+      - NUXT_WS_BASE=${NUXT_WS_BASE:-ws://host.docker.internal:8001}
+      - NUXT_HOST=0.0.0.0
+      - NUXT_PORT=3000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
