@@ -51,6 +51,8 @@ lab-05-graphql-cache/
         └── tests/
             ├── conftest.py
             └── test_queries.py
+docs/
+└── architecture.md      # Arquitectura, flujo de datos y decisiones de diseño
 ```
 
 ---

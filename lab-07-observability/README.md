@@ -63,6 +63,8 @@ lab-07-observability/
 │       └── transit-overview.json             # 4 paneles: req/s · latencia p95 · errores 5xx · latencia por endpoint
 └── otel/
     └── otel-collector-config.yml             # Receivers: OTLP gRPC/HTTP · Exporters: Prometheus + logging
+docs/
+└── architecture.md                           # Arquitectura, flujo de datos y decisiones de diseño
 ```
 
 ---

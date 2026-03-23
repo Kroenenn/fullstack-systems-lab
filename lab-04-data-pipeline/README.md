@@ -101,6 +101,8 @@ lab-04-data-pipeline/
 └── tests/
     ├── conftest.py               # Fixtures: schema, aislamiento de tablas
     └── test_flows.py             # 17 tests de integración (TimescaleDB real)
+docs/
+└── architecture.md               # Arquitectura, flujo de datos y decisiones de diseño
 ```
 
 ---
