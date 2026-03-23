@@ -57,6 +57,8 @@ lab-06-frontend-nuxt/
     └── api/
         ├── routes.ts          # Proxy → Lab 02 DRF /api/routes/
         └── routes/[id].ts     # Proxy → Lab 02 DRF /api/routes/:id/
+docs/
+└── architecture.md            # Arquitectura, flujo de datos y decisiones de diseño
 ```
 
 ---

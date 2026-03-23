@@ -38,6 +38,8 @@ lab-01-fundamentos/
 │   └── tui_dashboard.py     # Dashboard interactivo con Textual
 ├── tests/
 │   └── test_scripts.py      # Tests con pytest y fixtures
+├── docs/
+│   └── architecture.md      # Arquitectura, flujo de datos y decisiones de diseño
 └── README.md
 ```
 

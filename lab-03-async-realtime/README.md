@@ -97,6 +97,8 @@ lab-03-async-realtime/
     ├── conftest.py             # InMemoryChannelLayer + patch de OriginValidator para tests
     ├── test_consumers.py       # 7 tests — VehicleTrackingConsumer y FleetOverviewConsumer
     └── test_tasks.py           # 8 tests — ingest_vehicle_position, cleanup, fleet summary
+docs/
+└── architecture.md             # Arquitectura, flujo de datos y decisiones de diseño
 ```
 
 ---

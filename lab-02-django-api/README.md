@@ -62,6 +62,8 @@ lab-02-django-api/
 │           ├── factories.py   # Factories con factory-boy para datos de test
 │           ├── test_api.py    # Tests de endpoints con APIClient
 │           └── test_models.py # Tests de modelos y consultas espaciales
+├── docs/
+│   └── architecture.md      # Arquitectura, flujo de datos y decisiones de diseño
 └── README.md
 ```
 
