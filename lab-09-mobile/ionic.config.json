@@ -1,0 +1,7 @@
+{
+  "name": "simovi-mobile",
+  "type": "vue",
+  "integrations": {
+    "capacitor": {}
+  }
+}

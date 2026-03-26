@@ -1,0 +1,44 @@
+# Imagen con JDK 17 (requerido por Gradle 8 / Android SDK 34)
+FROM eclipse-temurin:17-jdk-jammy
+
+# Node 20 + pnpm + Capacitor CLI
+RUN apt-get update && apt-get install -y curl unzip && \
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs && \
+    npm install -g pnpm @capacitor/cli && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Android SDK (command-line tools)
+ENV ANDROID_HOME=/opt/android-sdk
+ENV PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
+
+RUN mkdir -p $ANDROID_HOME/cmdline-tools && \
+    curl -o /tmp/cmdline-tools.zip \
+      https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip && \
+    unzip /tmp/cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools && \
+    mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest && \
+    rm /tmp/cmdline-tools.zip
+
+RUN yes | sdkmanager --licenses && \
+    sdkmanager \
+      "platform-tools" \
+      "platforms;android-34" \
+      "build-tools;34.0.0"
+
+WORKDIR /app
+
+COPY package.json ./
+RUN pnpm install
+
+COPY . .
+
+# 1. Genera la SPA estática con la URL de la API apuntando al host del emulador
+# 2. Sincroniza assets con el proyecto Android via Capacitor
+# 3. Compila el APK con Gradle
+CMD ["sh", "-c", \
+  "pnpm generate && \
+   npx cap add android || true && \
+   npx cap sync android && \
+   cd android && \
+   chmod +x gradlew && \
+   ./gradlew assembleDebug --no-daemon"]

@@ -1,0 +1,38 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    environment:
+      # El server route proxy corre en el contenedor → host.docker.internal resuelve Lab 02
+      NUXT_PUBLIC_API_BASE: http://host.docker.internal:8000
+      NODE_OPTIONS: --max-old-space-size=3072
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  android-build:
+    build:
+      context: .
+      dockerfile: Dockerfile.android
+    volumes:
+      - .:/app
+      - node_modules_android:/app/node_modules
+      - android-sdk-cache:/opt/android-sdk
+      - gradle-cache:/root/.gradle
+    environment:
+      # 10.0.2.2 es el alias del emulador Android para llegar al host
+      NUXT_PUBLIC_API_BASE: http://10.0.2.2:8000
+    profiles:
+      - build
+
+volumes:
+  node_modules:
+  node_modules_android:
+  android-sdk-cache:
+  gradle-cache:
