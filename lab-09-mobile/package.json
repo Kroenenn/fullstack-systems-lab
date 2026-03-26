@@ -1,0 +1,31 @@
+{
+  "name": "lab-09-mobile",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt dev --port 3002 --host",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/geolocation": "^6.0.2",
+    "@ionic/vue": "^8.4.0",
+    "leaflet": "^1.9.4",
+    "ionicons": "^7.4.0",
+    "nuxt": "^3.14.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@nuxt/test-utils": "^3.14.0",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^15.7.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "vue-tsc": "^2.1.0"
+  }
+}
