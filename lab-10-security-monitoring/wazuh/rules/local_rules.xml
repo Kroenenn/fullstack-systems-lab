@@ -1,0 +1,142 @@
+<!--
+  Reglas custom de Wazuh — Lab 10: Security & Monitoring
+  Estas reglas extienden las reglas predefinidas de Wazuh (IDs 0–99999).
+  Las reglas locales deben usar IDs >= 100000.
+
+  Referencia de niveles:
+    0  → sin alerta (ignorar)
+    3  → informativo
+    5  → bajo
+    7  → medio
+    10 → alto
+    12 → crítico
+-->
+<group name="local,custom">
+
+  <!-- ─────────────────────────────────────────────────────────
+       BRUTE FORCE SSH
+       Detecta 5 o más intentos fallidos de autenticación SSH
+       en una ventana de 60 segundos desde la misma IP.
+       Se activa sobre la regla 5760 (sshd: auth failure).
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100001" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>Posible brute force SSH: 5 intentos fallidos en 60 s desde la misma IP</description>
+    <group>authentication_failures,brute_force,ssh</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <!-- ─────────────────────────────────────────────────────────
+       ESCALADA DE PRIVILEGIOS — sudo
+       Detecta uso de sudo desde usuarios no esperados.
+       Se activa sobre la regla 5402 (sudo: successful).
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100002" level="7">
+    <if_sid>5402</if_sid>
+    <description>Uso de sudo detectado — posible escalada de privilegios</description>
+    <group>privilege_escalation,sudo</group>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <!-- ─────────────────────────────────────────────────────────
+       ESCALADA DE PRIVILEGIOS — su
+       Detecta cambio de usuario con su.
+       Se activa sobre la regla 5303 (su: auth failure).
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100003" level="7">
+    <if_sid>5303</if_sid>
+    <description>Intento fallido de su — posible escalada de privilegios</description>
+    <group>privilege_escalation,su</group>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <!-- ─────────────────────────────────────────────────────────
+       DOCKER — Contenedor iniciado
+       Detecta eventos del demonio Docker escritos en syslog.
+       El demo escribe líneas con formato: "dockerd: container start (from ...)"
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100010" level="3">
+    <match>container start</match>
+    <description>Docker: contenedor iniciado</description>
+    <group>docker,container_start</group>
+    <mitre>
+      <id>T1610</id>
+    </mitre>
+  </rule>
+
+  <!-- ─────────────────────────────────────────────────────────
+       DOCKER — Contenedor detenido
+       Detecta cuando un contenedor es parado o muere.
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100011" level="5">
+    <match>container stop</match>
+    <description>Docker: contenedor detenido</description>
+    <group>docker,container_stop</group>
+    <mitre>
+      <id>T1610</id>
+    </mitre>
+  </rule>
+
+  <!-- ─────────────────────────────────────────────────────────
+       DOCKER — Contenedor terminado inesperadamente
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100013" level="5">
+    <match>container die</match>
+    <description>Docker: contenedor terminado inesperadamente</description>
+    <group>docker,container_die</group>
+    <mitre>
+      <id>T1610</id>
+    </mitre>
+  </rule>
+
+  <!-- ─────────────────────────────────────────────────────────
+       DOCKER — Imagen descargada
+       Detecta docker pull — posible descarga de imagen no autorizada.
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100012" level="5">
+    <match>pull</match>
+    <description>Docker: imagen descargada (docker pull)</description>
+    <group>docker,image_pull</group>
+    <mitre>
+      <id>T1610</id>
+    </mitre>
+  </rule>
+
+  <!-- ─────────────────────────────────────────────────────────
+       ACCESO A ARCHIVOS .env
+       Detecta acceso o modificación de archivos con extensión .env.
+       Los archivos .env suelen contener credenciales y secrets.
+       Detecta tanto vía syslog/auth.log como vía syscheck (FIM).
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100020" level="10">
+    <match>.env</match>
+    <description>Acceso o modificación de archivo .env — posible exfiltración de secrets</description>
+    <group>file_integrity,secrets</group>
+    <mitre>
+      <id>T1552.001</id>
+    </mitre>
+  </rule>
+
+  <!-- ─────────────────────────────────────────────────────────
+       MÚLTIPLES ERRORES DE AUTENTICACIÓN (genérico)
+       Detecta 10 o más fallos de auth de cualquier tipo en 120 s.
+       Se activa sobre el grupo authentication_failed.
+  ──────────────────────────────────────────────────────────── -->
+  <rule id="100030" level="10" frequency="10" timeframe="120">
+    <if_matched_group>authentication_failed</if_matched_group>
+    <same_source_ip />
+    <description>Múltiples fallos de autenticación desde la misma IP (posible ataque)</description>
+    <group>authentication_failures,brute_force</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+</group>

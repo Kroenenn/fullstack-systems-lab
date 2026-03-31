@@ -1,0 +1,171 @@
+services:
+
+  # ─────────────────────────────────────────────
+  # ZABBIX STACK
+  # ─────────────────────────────────────────────
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix_pass
+      POSTGRES_DB: zabbix
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - zabbix-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zabbix"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:7.0-ubuntu-latest
+    environment:
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix_pass
+      POSTGRES_DB: zabbix
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - zabbix-net
+    restart: unless-stopped
+
+  zabbix-agent:
+    image: zabbix/zabbix-agent2:7.0-ubuntu-latest
+    environment:
+      ZBX_SERVER_HOST: zabbix-server
+      ZBX_HOSTNAME: zabbix-agent
+    volumes:
+      # Acceso al socket Docker para métricas de contenedores
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - zabbix-server
+    networks:
+      - zabbix-net
+    restart: unless-stopped
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql:7.0-ubuntu-latest
+    environment:
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix_pass
+      POSTGRES_DB: zabbix
+      ZBX_SERVER_HOST: zabbix-server
+      PHP_TZ: America/Costa_Rica
+    ports:
+      - "8090:8080"
+    depends_on:
+      - zabbix-server
+      - postgres
+    networks:
+      - zabbix-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # WAZUH STACK
+  # ─────────────────────────────────────────────
+
+  wazuh-manager:
+    image: wazuh/wazuh-manager:4.9.2
+    hostname: wazuh-manager
+    environment:
+      WAZUH_API_USERNAME: wazuh-wui
+      WAZUH_API_PASSWORD: SecurePassword1!
+    ports:
+      - "1514:1514/udp"   # Eventos de agentes
+      - "1515:1515"       # Registro de agentes
+      - "55000:55000"     # Wazuh REST API
+    volumes:
+      - wazuh-manager-logs:/var/ossec/logs
+      - wazuh-manager-queue:/var/ossec/queue
+      # local_rules.xml se copia después del primer arranque (ver README — Paso 4b)
+    networks:
+      - wazuh-net
+    restart: unless-stopped
+
+  wazuh-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    hostname: wazuh-agent
+    environment:
+      WAZUH_MANAGER: wazuh-manager
+      WAZUH_AGENT_NAME: docker-agent
+    depends_on:
+      - wazuh-manager
+    networks:
+      - wazuh-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # WAZUH SIEM (perfil: siem)
+  # Requiere ~4 GB RAM adicionales.
+  # Levantar con: docker compose --profile siem up -d
+  # ─────────────────────────────────────────────
+
+  wazuh-indexer:
+    profiles: [siem]
+    image: wazuh/wazuh-indexer:4.9.2
+    hostname: wazuh-indexer
+    environment:
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+      bootstrap.memory_lock: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - wazuh-indexer-data:/var/lib/wazuh-indexer
+    networks:
+      - wazuh-net
+    restart: unless-stopped
+
+  wazuh-dashboard:
+    profiles: [siem]
+    image: wazuh/wazuh-dashboard:4.9.2
+    hostname: wazuh-dashboard
+    environment:
+      INDEXER_URL: https://wazuh-indexer:9200
+      INDEXER_USERNAME: admin
+      INDEXER_PASSWORD: SecurePassword1!
+      WAZUH_API_URL: https://wazuh-manager
+      DASHBOARD_USERNAME: kibanaserver
+      DASHBOARD_PASSWORD: kibanaserver
+      API_USERNAME: wazuh-wui
+      API_PASSWORD: SecurePassword1!
+    ports:
+      - "5601:5601"
+    depends_on:
+      - wazuh-indexer
+      - wazuh-manager
+    networks:
+      - wazuh-net
+    restart: unless-stopped
+
+# ─────────────────────────────────────────────
+# VOLÚMENES
+# ─────────────────────────────────────────────
+
+volumes:
+  postgres-data:
+  wazuh-manager-logs:
+  wazuh-manager-queue:
+  wazuh-indexer-data:
+
+# ─────────────────────────────────────────────
+# REDES
+# ─────────────────────────────────────────────
+
+networks:
+  zabbix-net:
+    driver: bridge
+  wazuh-net:
+    driver: bridge

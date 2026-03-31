@@ -1,0 +1,15 @@
+<!--
+  Decoders custom de Wazuh — Lab 10: Security & Monitoring
+  Los decoders se aplican en Phase 2 (antes de la evaluación de reglas).
+  Sin un decoder que coincida, el evento no llega a Phase 3 y las reglas no se evalúan.
+-->
+
+<!-- ─────────────────────────────────────────────────────────
+     DOCKER — Eventos del demonio Docker
+     Coincide con eventos syslog cuyo program_name es "dockerd".
+     Permite que las reglas 100010-100013 se evalúen.
+     Formato: Mar DD HH:MM:SS hostname dockerd: container <acción>
+──────────────────────────────────────────────────────────── -->
+<decoder name="dockerd">
+  <program_name>^dockerd</program_name>
+</decoder>
