@@ -1,0 +1,86 @@
+services:
+
+  # ─────────────────────────────────────────────
+  # MQTT broker — NanoMQ
+  # Puerto 1883: MQTT estándar
+  # Puerto 8083: MQTT sobre WebSocket (opcional)
+  # ─────────────────────────────────────────────
+
+  nanomq:
+    image: emqx/nanomq:latest
+    ports:
+      - "1883:1883"   # MQTT
+      - "8083:8083"   # MQTT/WS
+    networks:
+      - transit-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Redis 7 — almacén de posiciones
+  # transit:vehicle:{id}:latest  → última posición (TTL 5 min)
+  # transit:positions             → stream histórico (MAXLEN ~ 1000)
+  # ─────────────────────────────────────────────
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - transit-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Ingestor — consume MQTT, valida, escribe Redis
+  # ─────────────────────────────────────────────
+
+  ingestor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ingestor
+    environment:
+      MQTT_HOST: nanomq
+      MQTT_PORT: "1883"
+      REDIS_URL: redis://redis:6379
+      RUST_LOG: info
+    depends_on:
+      nanomq:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    networks:
+      - transit-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Publisher — simulador GPS (3 buses, 1 pos/s)
+  # ─────────────────────────────────────────────
+
+  publisher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: publisher
+    environment:
+      MQTT_HOST: nanomq
+      MQTT_PORT: "1883"
+      PUBLISH_INTERVAL_MS: "1000"
+    depends_on:
+      nanomq:
+        condition: service_started
+    networks:
+      - transit-net
+    restart: unless-stopped
+
+# ─────────────────────────────────────────────
+# REDES
+# ─────────────────────────────────────────────
+
+networks:
+  transit-net:
+    driver: bridge
